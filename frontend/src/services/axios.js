@@ -3,19 +3,18 @@ import { useAuthStore } from '@/stores/auth';
 import router from '@/router';
 
 const apiClient = axios.create({
-  baseURL:  import.meta.env.VITE_APP_ROOT_API,
+  baseURL: import.meta.env.VITE_APP_ROOT_API || '/',
   headers: {
     'Content-Type': 'application/json',
   }
 });
 
+
 apiClient.interceptors.request.use(
   (config) => {
-    // We grab the token directly from localStorage to avoid circular dependency issues with Pinia during boot
     const token = localStorage.getItem('token');
     
     if (token) {
-      // Must match Django's rest_framework.authtoken expected format: "Token <key>"
       config.headers.Authorization = `Token ${token}`;
     }
     
