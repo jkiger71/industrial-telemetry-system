@@ -64,7 +64,7 @@
             class="py-2 px-3 fw-normal d-flex align-items-center"
           >
             <font-awesome-icon :icon="['fas', 'user']" class="me-1 text-secondary" />
-            {{ authStore.user.email || authStore.user.username }}
+            {{ authStore.user.username }}
           </b-badge>
 
           <b-button
