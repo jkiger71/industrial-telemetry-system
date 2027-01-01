@@ -7,10 +7,20 @@ from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from .serializers import RegisterSerializer
 
+from django.conf import settings
+
 User = get_user_model()
 
+class GetSoftwareVersion(APIView):
+    permission_classes = [IsAuthenticated]
 
+    def get(self, request):
+        return Response({"version": settings.APP_VERSION})
+    
 class CustomLoginView(ObtainAuthToken):
+
+    permission_classes = [AllowAny]
+    
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)

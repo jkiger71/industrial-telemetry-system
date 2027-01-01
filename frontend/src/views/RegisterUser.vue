@@ -146,8 +146,7 @@ async function handleRegister() {
       password: form.password
     })
 
-    // Redirect to login after successful account generation
-    router.push('/login')
+    router.push('/dashboard')
   } catch (err) {
     console.error('Registration submission error:', err)
   }

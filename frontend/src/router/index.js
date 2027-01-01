@@ -47,27 +47,23 @@ const router = createRouter({
       path: '/register',
       name: 'register',
       component: RegisterUser,
-      meta: { requiresAuth: false } 
+      meta: { guestOnly: true } 
     },
   ],
 })
 
-// Global Path Guard Hook
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
+  authStore.error = null
 
-  // Guard 1: User tries to access a protected page but is logged out
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next({ path: '/login' })
-  } 
-  // Guard 2: User is already logged in but tries to navigate back to /login
-  else if (to.meta.guestOnly && authStore.isAuthenticated) {
+  } else if (to.meta.guestOnly && authStore.isAuthenticated) {
     next({ path: '/dashboard' })
-  } 
-  // Allow normal navigation if checks pass
-  else {
+  } else {
     next()
   }
 })
+
 
 export default router
