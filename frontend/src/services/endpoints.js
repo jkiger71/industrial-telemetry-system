@@ -6,16 +6,20 @@ export default {
     return apiClient.post("api/login/",data);
   },
 
+  register(data) {
+    return apiClient.post("api/register/",data);
+  },
+
   demo(data) {
     return apiClient.post("api/demo/",data);
   },
 
-  logout(token) {
-    return apiClient.post("api/logout/", {}, {
-      headers: {
-      'Authorization': `Token ${token}`
-      }
-    });
+  getSoftwareVersion(){
+    return apiClient.get("api/version/");
+  },
+
+  logout() {
+    return apiClient.post("api/logout/", {});
   },
 
   getDeviceConfig(){

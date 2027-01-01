@@ -26,24 +26,19 @@ apiClient.interceptors.request.use(
 );
 
 apiClient.interceptors.response.use(
-  (response) => {
-    // If the request succeeds, just return the response untouched
-    return response;
-  },
+  (response) => response,
   (error) => {
-    // If Django returns a 401 Unauthorized, the user's token is invalid or expired
-    if (error.response && error.response.status === 401) {
+    const isLogoutRequest = error.config?.url?.includes('logout');
+
+    if (error.response && error.response.status === 401 && !isLogoutRequest) {
       const authStore = useAuthStore();
-      
-      // Wipe the invalid local data out of Pinia & LocalStorage
-      authStore.logout(); 
-      
-      // Force boot them back to the login page
-      router.push('/login'); 
+      authStore.logout();
+      router.push('/login');
     }
-    
+
     return Promise.reject(error);
   }
 );
+
 
 export default apiClient;

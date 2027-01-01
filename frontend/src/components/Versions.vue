@@ -61,6 +61,9 @@
 
   onMounted(async () => {
     try {
+        const res = await endpoints.getSoftwareVersion();
+        console.log(res);
+        software_version.value = res.data.version;
       // Example: const { data } = await endpoints.getSystemInfo();
       // if (data?.software_version) software_version.value = data.software_version;
       // if (data?.firmware_version) firmware_version.value = data.firmware_version;
