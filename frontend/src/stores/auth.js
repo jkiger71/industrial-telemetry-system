@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import endpoints from '../services/endpoints'
 export const useAuthStore = defineStore('auth', () => {
   // --- State ---
   const user = ref(JSON.parse(localStorage.getItem('user')) || null)
@@ -40,6 +41,23 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('token')
   }
 
+  async function loginDemo() {
+    loading.value = true
+    error.value = null
+    try {
+      const response = await endpoints.demo({})
+
+      token.value = response.data.token
+      user.value = response.data.user
+      localStorage.setItem('token', response.data.token)
+    } catch (err) {
+      error.value = err.response?.data?.detail || 'Demo login failed.'
+      throw err
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     user,
     token,
@@ -47,6 +65,7 @@ export const useAuthStore = defineStore('auth', () => {
     error,
     isAuthenticated,
     login,
-    logout
+    logout,
+    loginDemo
   }
 })

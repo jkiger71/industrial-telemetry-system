@@ -1,13 +1,15 @@
-//import axios from 'axios'
 import apiClient from './axios';
-/*const api = axios.create({
-baseURL: import.meta.env.VITE_APP_ROOT_API
-});*/
+
 export default {
 
   login(data) {
     return apiClient.post("api/login/",data);
   },
+
+  demo(data) {
+    return apiClient.post("api/demo/",data);
+  },
+
   logout(token) {
     return apiClient.post("api/logout/", {}, {
       headers: {
@@ -15,23 +17,60 @@ export default {
       }
     });
   },
-  getDashboard() {
-    return apiClient.get("api/myapp/dashboard/")
+
+  getDeviceConfig(){
+    return apiClient.get("api/devices/config/")
+
   },
 
-  createItem(payload) {
-    return apiClient.post("api/myapp/items/", payload)
+  patchDeviceConfig(payload){
+    return apiClient.patch("api/devices/config/", payload)
   },
 
-  getItemDetails(id) {
-    return apiClient.get(`api/myapp/items/${id}/`)
+  sendWifiCredentials(payload) {
+    return apiClient.post("api/devices/wifi/", payload)
   },
 
-  updateItem(id, payload) {
-    return apiClient.put(`api/myapp/items/${id}/`, payload)
+  getDeviceStatus(){
+    return apiClient.get("api/devices/status/")
+
   },
 
-  deleteItem(id) {
-    return apiClient.delete(`api/myapp/items/${id}/`)
-  }
+  getScenarios(){
+    return apiClient.get("api/telemetry/scenarios/")
+
+  },
+
+  getTests(params = {}) {
+    return apiClient.get("api/telemetry/runs/", { params })
+  },
+
+  deleteTestRun(id) {
+    return apiClient.delete(`/api/telemetry/runs/${id}/`)
+  },
+
+  startTestRun(payload) {
+    return apiClient.post("api/telemetry/runs/", payload)
+  },
+
+  stopTestRun(id) {
+    return apiClient.patch(`api/telemetry/runs/${id}/`, { is_active: false })
+  },
+    
+  exportCSV(payload) {
+    return apiClient.post("api/telemetry/export-csv//", payload)
+  },
+
+  getTestDetail(id) {
+    return apiClient.get(`api/telemetry/runs/${id}/`)
+  },
+
+  exportTestsCsv(runIds) {
+    return apiClient.post(
+      "api/telemetry/export-csv/",
+      { run_ids: runIds },
+      { responseType: "blob" }
+    )
+  },
+
 }

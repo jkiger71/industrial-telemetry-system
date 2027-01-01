@@ -2,12 +2,16 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
+import Components from 'unplugin-vue-components/vite'
+import { BootstrapVueNextResolver } from 'bootstrap-vue-next/resolvers'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
+    Components({
+      resolvers: [BootstrapVueNextResolver()],
+    }),
   ],
   resolve: {
     alias: {
@@ -15,12 +19,11 @@ export default defineConfig({
     },
   },
   server: {
-    host: true, // Crucial for Docker: exposes the container so you can access it from your browser
+    host: true,
     port: 5173,
     proxy: {
-      // Whenever Vue hits "/api", Vite proxies it to your Django Docker service
       '/api': {
-        target: 'http://backend:8000', // Matches your Django service name in docker-compose.yml
+        target: 'http://backend:8000',
         changeOrigin: true,
       }
     }

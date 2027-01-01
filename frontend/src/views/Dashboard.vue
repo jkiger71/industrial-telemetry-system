@@ -1,107 +1,347 @@
 <template>
-  <div class="telemetry-container">
-    <header class="dashboard-header">
-      <h2>📟 Industrial IoT Gateway</h2>
-      <div class="status-badge" :class="connectionStatus.toLowerCase()">
-        ● Link: {{ connectionStatus }}
+  <b-container class="py-4" style="max-width: 1100px;">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4 gap-2">
+      <h2 class="fw-bold mb-0 text-body-emphasis">📟 Pico W Telemetry Gateway</h2>
+
+      <div class="d-flex align-items-center gap-3">
+        <!-- Toggle Switch for Live Scatter Chart -->
+        <b-form-checkbox
+          v-model="showChart"
+          switch
+          size="lg"
+          class="mb-0 fw-semibold small"
+        >
+          Live Chart
+        </b-form-checkbox>
+
+        <b-badge
+          pill
+          :variant="connectionBadgeVariant"
+          class="px-3 py-2 fs-6 fw-semibold"
+        >
+          ● Link: {{ connectionStatus }}
+        </b-badge>
       </div>
-    </header>
+    </div>
 
     <!-- Operational State Banner -->
-    <div class="phase-banner" :class="telemetry.phase_string.toLowerCase()">
-      Operational Phase: <strong>{{ telemetry.phase_string }}</strong>
-      <span v-if="telemetry.anomaly_flag" class="alert-flash">⚠️ SYSTEM CRITICAL ANOMALY</span>
-    </div>
-
-    <!-- Live Telemetry Gauges Grid -->
-    <div class="gauge-grid">
-      <!-- Temperature Gauge -->
-      <div class="gauge-card">
-        <div class="card-label">🔥 Oil Temperature</div>
-        <div class="card-value">{{ telemetry.oil_temperature_c.toFixed(2) }} <span class="unit">°C</span></div>
+    <b-alert
+      :model-value="true"
+      :variant="phaseAlertVariant"
+      class="d-flex flex-wrap justify-content-between align-items-center mb-4 border-start border-4"
+    >
+      <div>
+        Operational Phase: <strong>{{ telemetry.phase_string }}</strong>
       </div>
+      <span v-if="telemetry.anomaly_flag" class="alert-flash fw-bold">
+        ⚠️ THRESHOLD ANOMALY DETECTED
+      </span>
+    </b-alert>
+        <!-- Scenario Run Control Bar -->
+    <b-card class="mb-4 shadow-sm rounded-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <!-- Left: Active Run Status or Scenario Picker -->
+        <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+          <template v-if="activeRun">
+            <b-badge pill variant="success" class="px-3 py-2">
+              ● Recording Run #{{ activeRun.id }}
+            </b-badge>
+            <span class="fw-semibold text-body-emphasis">
+              {{ activeRun.name }}
+            </span>
+          </template>
+
+          <template v-else>
+            <b-form-select
+              v-model="selectedScenario"
+              :options="scenarioOptions"
+              size="sm"
+              style="max-width: 240px;"
+            />
+            <b-form-input
+              v-model="customRunName"
+              size="sm"
+              placeholder="Optional run name..."
+              style="max-width: 220px;"
+            />
+          </template>
+        </div>
+
+        <!-- Right: Start / Stop Action Button -->
+        <div>
+          <b-button
+            v-if="activeRun"
+            variant="danger"
+            size="sm"
+            class="px-4 fw-semibold"
+            :disabled="runLoading"
+            @click="handleStopRun"
+          >
+            {{ runLoading ? 'Stopping...' : '⏹ Stop Run' }}
+          </b-button>
+
+          <b-button
+            v-else
+            variant="success"
+            size="sm"
+            class="px-4 fw-semibold"
+            :disabled="runLoading"
+            @click="handleStartRun"
+          >
+            {{ runLoading ? 'Starting...' : '▶ Start Scenario Run' }}
+          </b-button>
+        </div>
+      </div>
+    </b-card>
+
+    <!-- 4-Sensor Live Telemetry Gauges Grid -->
+    <b-row class="g-3">
+      <!-- Temperature Gauge -->
+      <b-col cols="12" sm="6" lg="3">
+        <b-card
+          class="h-100 shadow-sm rounded-4"
+          :border-variant="telemetry.anomaly_flag ? 'danger' : undefined"
+        >
+          <div class="text-uppercase small fw-semibold text-body-secondary mb-2">
+            🌡️ Temperature
+          </div>
+          <div
+            class="h2 fw-bold mb-0"
+            :class="telemetry.anomaly_flag ? 'text-danger' : 'text-body-emphasis'"
+          >
+            {{ telemetry.temperature_c.toFixed(2) }}
+            <span class="fs-6 fw-normal text-body-secondary">°C</span>
+          </div>
+        </b-card>
+      </b-col>
 
       <!-- RPM Gauge -->
-      <div class="gauge-card">
-        <div class="card-label">⚙️ Motor Speed</div>
-        <div class="card-value">{{ telemetry.motor_rpm.toFixed(1) }} <span class="unit">RPM</span></div>
-      </div>
+      <b-col cols="12" sm="6" lg="3">
+        <b-card class="h-100 shadow-sm rounded-4">
+          <div class="text-uppercase small fw-semibold text-body-secondary mb-2">
+            ⚙️ Motor Speed
+          </div>
+          <div class="h2 fw-bold text-body-emphasis mb-0">
+            {{ telemetry.motor_rpm.toFixed(1) }}
+            <span class="fs-6 fw-normal text-body-secondary">RPM</span>
+          </div>
+        </b-card>
+      </b-col>
 
-      <!-- Viscosity Gauge -->
-      <div class="gauge-card">
-        <div class="card-label">💧 Fluid Viscosity</div>
-        <div class="card-value">{{ telemetry.fluid_viscosity_cst.toFixed(2) }} <span class="unit">cSt</span></div>
-      </div>
-    </div>
-  </div>
+      <!-- Humidity Gauge -->
+      <b-col cols="12" sm="6" lg="3">
+        <b-card class="h-100 shadow-sm rounded-4">
+          <div class="text-uppercase small fw-semibold text-body-secondary mb-2">
+            💧 Humidity
+          </div>
+          <div class="h2 fw-bold text-body-emphasis mb-0">
+            {{ telemetry.humidity_pct.toFixed(1) }}
+            <span class="fs-6 fw-normal text-body-secondary">%</span>
+          </div>
+        </b-card>
+      </b-col>
+
+      <!-- Ambient Light Gauge -->
+      <b-col cols="12" sm="6" lg="3">
+        <b-card class="h-100 shadow-sm rounded-4">
+          <div class="text-uppercase small fw-semibold text-body-secondary mb-2">
+            ☀️ Ambient Light
+          </div>
+          <div class="h2 fw-bold text-body-emphasis mb-0">
+            {{ telemetry.ambient_light_pct.toFixed(1) }}
+            <span class="fs-6 fw-normal text-body-secondary">%</span>
+          </div>
+        </b-card>
+      </b-col>
+    </b-row>
+
+    <b-card v-if="showChart" class="mt-4 shadow-sm rounded-4">
+      <MultiScatterPlot
+        :snapshots = "historyBuffer"
+      />
+    </b-card>
+  </b-container>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import MultiScatterPlot from '../components/MultiScatterPlot.vue'
+import endpoints from '../services/endpoints'
+
+const activeRun = ref(null)
+const runLoading = ref(false)
+const selectedScenario = ref('normal')
+const customRunName = ref('')
+const scenarioOptions = ref([{ value: 'normal', text: 'Normal Operation (Baseline)' }])
+
+const showChart = ref(true)
+const historyBuffer = ref([])
+const MAX_POINTS = 200
+
+let reconnectTimer = null
+let isUnmounted = false
+let socket = null;
 
 const connectionStatus = ref('DISCONNECTED')
 const telemetry = reactive({
-  oil_temperature_c: 0.0,
+  temperature_c: 0.0,
   motor_rpm: 0.0,
-  fluid_viscosity_cst: 0.0,
+  humidity_pct: 0.0,
+  ambient_light_pct: 0.0,
   phase_string: 'OFFLINE',
   anomaly_flag: false
 })
 
-let socket = null
+async function loadRunControls() {
+  try {
+    const [scenariosRes, runsRes] = await Promise.allSettled([
+      endpoints.getScenarios(),
+      endpoints.getTests()
+    ])
 
-onMounted(() => {
+    if (scenariosRes.status === 'fulfilled' && scenariosRes.value.data.length > 0) {
+      scenarioOptions.value = scenariosRes.value.data
+    }
+
+    if (runsRes.status === 'fulfilled') {
+      activeRun.value = runsRes.value.data.find((r) => r.is_active) || null
+    }
+  } catch (err) {
+    console.error('Failed to load run controls:', err)
+  }
+}
+
+async function handleStartRun() {
+  runLoading.value = true
+  try {
+    // Ensure simulator mode is active so scenario math runs immediately
+    await endpoints.patchDeviceConfig({ source_mode: 'SIMULATOR' })
+
+    const payload = { scenario: selectedScenario.value }
+    if (customRunName.value.trim()) {
+      payload.name = customRunName.value.trim()
+    }
+
+    const res = await endpoints.startTestRun(payload)
+    activeRun.value = res.data
+    customRunName.value = ''
+  } catch (err) {
+    console.error('Failed to start scenario run:', err)
+  } finally {
+    runLoading.value = false
+  }
+}
+
+async function handleStopRun() {
+  if (!activeRun.value) return
+  runLoading.value = true
+  try {
+    await endpoints.stopTestRun(activeRun.value.id)
+    activeRun.value = null
+  } catch (err) {
+    console.error('Failed to stop scenario run:', err)
+  } finally {
+    runLoading.value = false
+  }
+}
+
+const connectionBadgeVariant = computed(() => {
+  if (connectionStatus.value === 'CONNECTED') return 'success'
+  if (connectionStatus.value === 'CONNECTING...') return 'warning'
+  return 'danger'
+})
+
+const phaseAlertVariant = computed(() => {
+  if (telemetry.anomaly_flag || telemetry.phase_string === 'CRITICAL_OVERHEAT') return 'danger'
+  if (telemetry.phase_string === 'HIGH_LOAD') return 'warning'
+  if (telemetry.phase_string === 'TESTING' || telemetry.phase_string === 'NOMINAL_LOAD') return 'primary'
+  return 'secondary'
+})
+
+function connectWebSocket() {
+  if (isUnmounted) return
+
+  // Close any lingering socket before opening a fresh one
+  if (socket) {
+    socket.onclose = null
+    socket.close()
+  }
+
   connectionStatus.value = 'CONNECTING...'
-  
-  // Point straight to Daphne's routed channel path we established earlier
   socket = new WebSocket('ws://localhost:8000/ws/telemetry/')
 
   socket.onopen = () => {
+    if (isUnmounted) {
+      socket.close()
+      return
+    }
     connectionStatus.value = 'CONNECTED'
-    console.log('[WS] Real-Time channel pipe open.')
   }
 
   socket.onmessage = (event) => {
     try {
       const data = JSON.parse(event.data)
-      console.log("📥 Raw Data Packet Received Over WebSocket:", data) // Open Browser DevTools (F12) to see this!
-      
-      // ✅ SYNCED: Match keys exactly with what gateway.py produces
-      telemetry.oil_temperature_c = data.oil_temperature_c
-      telemetry.motor_rpm = data.motor_rpm
-      telemetry.fluid_viscosity_cst = data.fluid_viscosity_cst
-      telemetry.phase_string = data.phase_string
+      telemetry.temperature_c = data.temperature_c ?? 0.0
+      telemetry.motor_rpm = data.motor_rpm ?? 0.0
+      telemetry.humidity_pct = data.humidity_pct ?? 0.0
+      telemetry.ambient_light_pct = data.ambient_light_pct ?? 0.0
+      telemetry.phase_string = data.phase_string ?? 'ONLINE'
       telemetry.anomaly_flag = data.anomaly_flag === 1 || data.anomaly_flag === true
+
+      historyBuffer.value.push({
+        timestamp: new Date().toISOString(),
+        temperature_c: telemetry.temperature_c,
+        motor_rpm: telemetry.motor_rpm,
+        humidity_pct: telemetry.humidity_pct,
+        ambient_light_pct: telemetry.ambient_light_pct
+      })
+      if (historyBuffer.value.length > MAX_POINTS) {
+        historyBuffer.value.shift()
+      }
     } catch (err) {
       console.error('[WS] Error processing telemetry event packet:', err)
     }
   }
 
+  socket.onerror = () => {
+    socket?.close()
+  }
+
   socket.onclose = () => {
     connectionStatus.value = 'DISCONNECTED'
-    console.log('[WS] Real-Time channel pipe severed.')
+    if (!isUnmounted) {
+      clearTimeout(reconnectTimer)
+      reconnectTimer = setTimeout(connectWebSocket, 2000)
+    }
   }
+}
+
+onMounted(() => {
+  isUnmounted = false
+  loadRunControls()
+  connectWebSocket()
 })
 
 onBeforeUnmount(() => {
-  if (socket) socket.close()
+  isUnmounted = true
+  clearTimeout(reconnectTimer)
+  if (socket) {
+    socket.onclose = null
+    socket.close()
+    socket = null
+  }
 })
+
 </script>
 
 <style scoped>
-.telemetry-container { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-.dashboard-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eaeaea; padding-bottom: 1rem; }
-.status-badge { font-weight: bold; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; }
-.status-badge.connected { background: #e6f4ea; color: #137333; }
-.status-badge.disconnected { background: #fce8e6; color: #c5221f; }
-.phase-banner { padding: 1rem; border-radius: 8px; margin: 1.5rem 0; font-weight: 500; background: #f8f9fa; border-left: 5px solid #6c757d; }
-.phase-banner.testing { border-left-color: #0d6efd; background: #e7f1ff; }
-.phase-banner.critical_anomaly { border-left-color: #dc3545; background: #f8d7da; color: #842029; }
-.gauge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
-.gauge-card { background: #ffffff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid #f0f0f0; }
-.card-label { font-size: 0.9rem; color: #666; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem; }
-.card-value { font-size: 2.2rem; font-weight: 700; color: #212529; }
-.unit { font-size: 1.2rem; font-weight: 400; color: #6c757d; }
-.alert-flash { float: right; animation: flash 1s infinite; font-weight: bold; }
-@keyframes flash { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+.alert-flash {
+  animation: flash 1s infinite;
+}
+
+@keyframes flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
 </style>

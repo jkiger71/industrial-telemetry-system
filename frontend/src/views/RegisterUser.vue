@@ -1,90 +1,120 @@
 <template>
-  <div class="auth-container">
-    <div class="auth-card">
-      <h2>Create Account</h2>
-      <p class="subtitle">Join us by filling out the form details below</p>
+  <b-container
+    class="d-flex justify-content-center align-items-center py-4"
+    style="min-height: calc(100vh - 65px);"
+  >
+    <b-card class="shadow-sm border-0 rounded-4 p-3 p-sm-4 w-100" style="max-width: 420px;">
+      <h2 class="fw-bold mb-1 text-body-emphasis">Create Account</h2>
+      <p class="text-body-secondary small mb-4">Join us by filling out the form details below</p>
 
-      <form @submit.prevent="handleRegister">
-        <!-- Backend Multi-field / String Error Handling Component -->
-        <div v-if="authStore.error" class="error-banner">
-          <div v-if="typeof authStore.error === 'object'">
-            <ul class="error-list">
-              <li v-for="(errors, field) in authStore.error" :key="field">
-                <strong>{{ field }}:</strong> {{ Array.isArray(errors) ? errors[0] : errors }}
-              </li>
-            </ul>
-          </div>
-          <div v-else>
-            {{ authStore.error }}
-          </div>
-        </div>
+      <!-- Backend Multi-field / String Error Handling Component -->
+      <b-alert
+        v-if="authStore.error"
+        variant="danger"
+        :model-value="true"
+        class="py-2 small text-start"
+      >
+        <ul v-if="typeof authStore.error === 'object'" class="mb-0 ps-3">
+          <li v-for="(errors, field) in authStore.error" :key="field">
+            <strong>{{ field }}:</strong> {{ Array.isArray(errors) ? errors[0] : errors }}
+          </li>
+        </ul>
+        <span v-else>{{ authStore.error }}</span>
+      </b-alert>
 
-        <div class="form-group">
-          <label for="reg-username">Username</label>
-          <input 
-            v-model="form.username" 
-            type="text" 
-            id="reg-username" 
-            required 
+      <b-form @submit.prevent="handleRegister">
+        <b-form-group
+          label="Username"
+          label-for="reg-username"
+          label-class="fw-semibold small text-body-secondary mb-1"
+          class="mb-3 text-start"
+        >
+          <b-form-input
+            id="reg-username"
+            v-model="form.username"
+            type="text"
+            size="lg"
+            required
             placeholder="Choose a username"
             :disabled="authStore.loading"
           />
-        </div>
+        </b-form-group>
 
-        <div class="form-group">
-          <label for="reg-email">Email Address</label>
-          <input 
-            v-model="form.email" 
-            type="email" 
-            id="reg-email" 
-            required 
+        <b-form-group
+          label="Email Address"
+          label-for="reg-email"
+          label-class="fw-semibold small text-body-secondary mb-1"
+          class="mb-3 text-start"
+        >
+          <b-form-input
+            id="reg-email"
+            v-model="form.email"
+            type="email"
+            size="lg"
+            required
             placeholder="you@example.com"
             :disabled="authStore.loading"
           />
-        </div>
+        </b-form-group>
 
-        <div class="form-group">
-          <label for="reg-password">Password</label>
-          <input 
-            v-model="form.password" 
-            type="password" 
-            id="reg-password" 
-            required 
+        <b-form-group
+          label="Password"
+          label-for="reg-password"
+          label-class="fw-semibold small text-body-secondary mb-1"
+          class="mb-3 text-start"
+        >
+          <b-form-input
+            id="reg-password"
+            v-model="form.password"
+            type="password"
+            size="lg"
+            required
             placeholder="Create password"
             :disabled="authStore.loading"
           />
-        </div>
+        </b-form-group>
 
-        <div class="form-group">
-          <label for="confirm-password">Confirm Password</label>
-          <input 
-            v-model="form.confirmPassword" 
-            type="password" 
-            id="confirm-password" 
-            required 
+        <b-form-group
+          label="Confirm Password"
+          label-for="confirm-password"
+          label-class="fw-semibold small text-body-secondary mb-1"
+          class="mb-4 text-start"
+        >
+          <b-form-input
+            id="confirm-password"
+            v-model="form.confirmPassword"
+            type="password"
+            size="lg"
+            required
             placeholder="Repeat password"
+            :state="passwordsDoNotMatch ? false : null"
             :disabled="authStore.loading"
           />
-          <span v-if="passwordsDoNotMatch" class="inline-error">
+          <b-form-invalid-feedback :state="!passwordsDoNotMatch">
             Passwords do not match
-          </span>
+          </b-form-invalid-feedback>
+        </b-form-group>
+
+        <div class="d-grid">
+          <b-button
+            size="lg"
+            type="submit"
+            class="btn-vue-primary fw-semibold"
+            :disabled="authStore.loading || passwordsDoNotMatch"
+          >
+            {{ authStore.loading ? 'Creating account...' : 'Register' }}
+          </b-button>
         </div>
+      </b-form>
 
-        <button 
-          type="submit" 
-          class="btn-submit" 
-          :disabled="authStore.loading || passwordsDoNotMatch"
-        >
-          {{ authStore.loading ? 'Creating account...' : 'Register' }}
-        </button>
-      </form>
-
-      <p class="footer-text">
-        Already have an account? 
-        <router-link to="/login">Sign in here</router-link>
+      <p class="text-center text-body-secondary small mt-4 mb-0">
+        Already have an account?
+        <router-link to="/login" class="vue-link fw-semibold text-decoration-none">
+          Sign in here
+        </router-link>
       </p>
-    </div>
-  </div>
+    </b-card>
+  </b-container>
 </template>
 
 <script setup>
@@ -103,7 +133,7 @@ const form = reactive({
 })
 
 const passwordsDoNotMatch = computed(() => {
-  return form.password && form.confirmPassword && form.password !== form.confirmPassword
+  return Boolean(form.password && form.confirmPassword && form.password !== form.confirmPassword)
 })
 
 async function handleRegister() {
@@ -115,7 +145,7 @@ async function handleRegister() {
       email: form.email,
       password: form.password
     })
-    
+
     // Redirect to login after successful account generation
     router.push('/login')
   } catch (err) {
@@ -125,35 +155,33 @@ async function handleRegister() {
 </script>
 
 <style scoped>
-/* Scoped styles map with Login view structure patterns */
-.auth-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 80vh;
-  font-family: system-ui, sans-serif;
+.btn-vue-primary {
+  background-color: #42b883;
+  border-color: #42b883;
+  color: #ffffff;
 }
-.auth-card {
-  background: #ffffff;
-  padding: 2.5rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  width: 100%;
-  max-width: 400px;
+
+.btn-vue-primary:hover:not(:disabled),
+.btn-vue-primary:active:not(:disabled) {
+  background-color: #359f70;
+  border-color: #359f70;
 }
-h2 { margin-bottom: 0.5rem; color: #333; }
-.subtitle { color: #666; margin-bottom: 2rem; font-size: 0.9rem; }
-.form-group { margin-bottom: 1.25rem; display: flex; flex-direction: column; text-align: left; }
-label { font-weight: 600; font-size: 0.85rem; color: #444; margin-bottom: 0.5rem; }
-input { padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
-input:focus { outline: none; border-color: #42b883; }
-.btn-submit { background: #42b883; color: white; border: none; padding: 0.75rem; width: 100%; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 1rem; }
-.btn-submit:hover { background: #359f70; }
-.btn-submit:disabled { background: #a2dec2; cursor: not-allowed; }
-.error-banner { background: #ffebeb; color: #d32f2f; padding: 0.75rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1.5rem; border: 1px solid #ffccd0; }
-.error-list { margin: 0; padding-left: 1.2rem; text-align: left; }
-.inline-error { color: #d32f2f; font-size: 0.75rem; margin-top: 0.25rem; font-weight: 500; }
-.footer-text { margin-top: 1.5rem; font-size: 0.85rem; color: #666; }
-a { color: #42b883; text-decoration: none; font-weight: bold; }
-a:hover { text-decoration: underline; }
+
+.btn-vue-primary:disabled {
+  background-color: #a2dec2;
+  border-color: #a2dec2;
+}
+
+.form-control:focus {
+  border-color: #42b883;
+  box-shadow: 0 0 0 0.25rem rgba(66, 184, 131, 0.2);
+}
+
+.vue-link {
+  color: #42b883;
+}
+
+.vue-link:hover {
+  text-decoration: underline !important;
+}
 </style>
