@@ -1,6 +1,9 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
+import 'bootstrap/dist/css/bootstrap.css'
+import 'bootstrap-vue-next/dist/bootstrap-vue-next.css'
+
 import App from './App.vue'
 import router from './router'
 
@@ -12,9 +15,26 @@ import {
   faRightToBracket, 
   faUserPlus, 
   faUser, 
-  faRightFromBracket 
+  faRightFromBracket,
+  faSun,
+  faMoon,
+  faClockRotateLeft,
+  faGear,
+  faDownload
 } from '@fortawesome/free-solid-svg-icons'
-library.add(faChartLine, faBoxesStacked, faRightToBracket, faUserPlus, faUser, faRightFromBracket)
+library.add(
+  faChartLine, 
+  faBoxesStacked, 
+  faRightToBracket, 
+  faUserPlus, 
+  faUser, 
+  faRightFromBracket,
+  faSun,
+  faMoon,
+  faClockRotateLeft,
+  faGear,
+  faDownload
+)
 
 const app = createApp(App)
 

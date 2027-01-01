@@ -1,50 +1,96 @@
 <template>
-  <div class="auth-container">
-    <div class="auth-card">
-      <h2>Welcome Back</h2>
-      <p class="subtitle">Please sign in to your account</p>
+  <b-container class="d-flex justify-content-center align-items-center py-4" style="min-height: calc(100vh - 65px);">
+    <b-card class="shadow-sm border-0 rounded-4 p-3 p-sm-4 w-100" style="max-width: 420px;">
+      <h2 class="fw-bold mb-1 text-body-emphasis">Welcome Back</h2>
+      <p class="text-muted small mb-4">Please sign in to your account</p>
 
-      <form @submit.prevent="handleLogin">
-        <!-- Error Message Notification -->
-        <div v-if="authStore.error" class="error-banner">
-          {{ authStore.error }}
-        </div>
+      <!-- Error Message Notification -->
+      <b-alert
+        v-if="authStore.error"
+        variant="danger"
+        :model-value="true"
+        class="py-2 small"
+      >
+        {{ authStore.error }}
+      </b-alert>
 
-        <div class="form-group">
-          <label for="username">Username</label>
-          <input 
-            v-model="form.username" 
-            type="text" 
-            id="username" 
-            required 
+      <b-form @submit.prevent="handleLogin">
+        <b-form-group
+          label="Username"
+          label-for="username"
+          label-class="fw-semibold small text-secondary mb-1"
+          class="mb-3 text-start"
+        >
+          <b-form-input
+            id="username"
+            v-model="form.username"
+            type="text"
+            size="lg"
+            required
             placeholder="Enter your username"
             :disabled="authStore.loading"
           />
-        </div>
+        </b-form-group>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input 
-            v-model="form.password" 
-            type="password" 
-            id="password" 
-            required 
+        <b-form-group
+          label="Password"
+          label-for="password"
+          label-class="fw-semibold small text-secondary mb-1"
+          class="mb-4 text-start"
+        >
+          <b-form-input
+            id="password"
+            v-model="form.password"
+            type="password"
+            size="lg"
+            required
             placeholder="Enter your password"
             :disabled="authStore.loading"
           />
+        </b-form-group>
+
+        <!-- Primary Action -->
+        <div class="d-grid">
+          <b-button
+            size="lg"
+            type="submit"
+            class="btn-vue-primary fw-semibold"
+            :disabled="authStore.loading"
+          >
+            {{ authStore.loading ? 'Logging in...' : 'Sign In' }}
+          </b-button>
         </div>
+      </b-form>
 
-        <button type="submit" class="btn-submit" :disabled="authStore.loading">
-          {{ authStore.loading ? 'Logging in...' : 'Sign In' }}
-        </button>
-      </form>
+      <!-- Subtle Divider -->
+      <div class="d-flex align-items-center my-3 text-muted small">
+        <hr class="flex-grow-1 my-0" />
+        <span class="px-3 text-uppercase" style="font-size: 0.75rem;">or</span>
+        <hr class="flex-grow-1 my-0" />
+      </div>
 
-      <p class="footer-text">
-        Don't have an account? 
-        <router-link to="/register">Register here</router-link>
+      <!-- Secondary Demo Action -->
+      <div class="d-grid">
+        <b-button
+          size="lg"
+          variant="outline-secondary"
+          type="button"
+          class="fw-semibold"
+          :disabled="authStore.loading"
+          @click="handleDemoLogin"
+        >
+          Try Demo Mode
+        </b-button>
+      </div>
+
+      <p class="text-center text-muted small mt-4 mb-0">
+        Don't have an account?
+        <router-link to="/register" class="vue-link fw-semibold text-decoration-none">
+          Register here
+        </router-link>
       </p>
-    </div>
-  </div>
+    </b-card>
+  </b-container>
 </template>
 
 <script setup>
@@ -66,42 +112,50 @@ async function handleLogin() {
       username: form.username,
       password: form.password
     })
-    // Push the user to a dashboard/home page upon successful authentication
     router.push('/dashboard')
   } catch (err) {
-    // Error is handled cleanly inside the Pinia store UI binding
     console.error('Login form error:', err)
+  }
+}
+async function handleDemoLogin() {
+  try {
+    await authStore.loginDemo()
+    router.push('/dashboard')
+  } catch (err) {
+    console.error('Demo login error:', err)
   }
 }
 </script>
 
 <style scoped>
-.auth-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 80vh;
-  font-family: system-ui, sans-serif;
+/* Brand accent overrides (since your Bootstrap is in @layer, these apply cleanly) */
+.btn-vue-primary {
+  background-color: #42b883;
+  border-color: #42b883;
+  color: #ffffff;
 }
-.auth-card {
-  background: #ffffff;
-  padding: 2.5rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  width: 100%;
-  max-width: 400px;
+
+.btn-vue-primary:hover:not(:disabled),
+.btn-vue-primary:active:not(:disabled) {
+  background-color: #359f70;
+  border-color: #359f70;
 }
-h2 { margin-bottom: 0.5rem; color: #333; }
-.subtitle { color: #666; margin-bottom: 2rem; font-size: 0.9rem; }
-.form-group { margin-bottom: 1.25rem; display: flex; flex-direction: column; text-align: left; }
-label { font-weight: 600; font-size: 0.85rem; color: #444; margin-bottom: 0.5rem; }
-input { padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
-input:focus { outline: none; border-color: #42b883; }
-.btn-submit { background: #42b883; color: white; border: none; padding: 0.75rem; width: 100%; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 1rem; }
-.btn-submit:hover { background: #359f70; }
-.btn-submit:disabled { background: #a2dec2; cursor: not-allowed; }
-.error-banner { background: #ffebeb; color: #d32f2f; padding: 0.75rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1.5rem; border: 1px solid #ffccd0; }
-.footer-text { margin-top: 1.5rem; font-size: 0.85rem; color: #666; }
-a { color: #42b883; text-decoration: none; font-weight: bold; }
-a:hover { text-decoration: underline; }
+
+.btn-vue-primary:disabled {
+  background-color: #a2dec2;
+  border-color: #a2dec2;
+}
+
+.form-control:focus {
+  border-color: #42b883;
+  box-shadow: 0 0 0 0.25rem rgba(66, 184, 131, 0.2);
+}
+
+.vue-link {
+  color: #42b883;
+}
+
+.vue-link:hover {
+  text-decoration: underline !important;
+}
 </style>

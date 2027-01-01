@@ -3,6 +3,9 @@ import { useAuthStore } from '@/stores/auth'
 import LoginView from '@/views/Login.vue'
 import Dashboard from '../views/Dashboard.vue'
 import RegisterUser from '../views/RegisterUser.vue'
+import Settings from '../views/Settings.vue'
+import History from '../views/History.vue'
+import TestReview from '../views/TestReview.vue'
 
 
 const router = createRouter({
@@ -19,6 +22,25 @@ const router = createRouter({
       path: '/dashboard',
       name: 'dashboard',
       component: Dashboard,
+      meta: { requiresAuth: true } 
+    },
+    {
+      path: '/history',
+      name: 'history',
+      component: History,
+      meta: { requiresAuth: true } 
+    },
+    {
+      path: '/test_review/:id',
+      name: 'test_review',
+      component: TestReview,
+      props: true,
+      meta: { requiresAuth: true } 
+    },
+    {
+      path: '/settings',
+      name: 'Settings',
+      component: Settings,
       meta: { requiresAuth: true } 
     },
     {

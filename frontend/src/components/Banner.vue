@@ -1,67 +1,108 @@
 <template>
-  <nav class="navbar">
-    <div class="nav-container">
-      <!-- App Brand Logo -->
-      <router-link to="/dashboard" class="nav-logo">
-        <!-- Using ChartLine icon -->
-        <font-awesome-icon :icon="['fas', 'chart-line']" class="icon-brand" /> 
-        MyDashboard
-      </router-link>
+  <b-navbar
+    toggleable="md"
+    variant="primary"
+    data-bs-theme="dark"
+    sticky="top"
+    class="shadow-sm px-3 px-lg-4 flex-md-nowrap"
+  >
+    <!-- App Brand Logo -->
+    <b-navbar-brand to="/dashboard" class="fw-bold d-flex align-items-center me-4">
+      <font-awesome-icon :icon="['fas', 'chart-line']" class="me-2" style="color: #42b883;" />
+      Telemetry Dashboard
+    </b-navbar-brand>
 
-      <!-- Navigation Links Container -->
-      <div class="nav-content">
+    <!-- Responsive Mobile Hamburger Button -->
+    <b-navbar-toggle target="nav-collapse" />
+
+    <b-collapse id="nav-collapse" is-nav class="w-100">
+      <!-- Left Navigation Links -->
+      <b-navbar-nav class="me-auto">
         <!-- 1. LINKS VISIBLE ONLY WHEN LOGGED IN -->
-        <ul v-if="authStore.isAuthenticated" class="nav-links">
-          <li>
-            <router-link to="/dashboard" active-class="active">
-              <font-awesome-icon :icon="['fas', 'chart-line']" class="icon-link" /> Dashboard
-            </router-link>
-          </li>
-          <li>
-            <router-link to="/items" active-class="active">
-              <font-awesome-icon :icon="['fas', 'boxes-stacked']" class="icon-link" /> Items
-            </router-link>
-          </li>
-        </ul>
+        <template v-if="authStore.isAuthenticated">
+          <b-nav-item to="/history" active-class="active fw-semibold">
+            <font-awesome-icon :icon="['fa', 'clock-rotate-left']" class="me-1" /> History
+          </b-nav-item>
+          <b-nav-item to="/settings" active-class="active fw-semibold">
+            <font-awesome-icon :icon="['fa', 'gear']" class="me-1" /> Settings
+          </b-nav-item>
+        </template>
 
         <!-- 2. LINKS VISIBLE ONLY WHEN LOGGED OUT -->
-        <ul v-else class="nav-links">
-          <li>
-            <router-link to="/login" active-class="active">
-              <font-awesome-icon :icon="['fas', 'right-to-bracket']" class="icon-link" /> Sign In
-            </router-link>
-          </li>
-          <li>
-            <router-link to="/register" active-class="active">
-              <font-awesome-icon :icon="['fas', 'user-plus']" class="icon-link" /> Register
-            </router-link>
-          </li>
-        </ul>
+        <template v-else>
+          <b-nav-item to="/login" active-class="active fw-semibold">
+            <font-awesome-icon :icon="['fas', 'right-to-bracket']" class="me-1" /> Sign In
+          </b-nav-item>
+          <b-nav-item to="/register" active-class="active fw-semibold">
+            <font-awesome-icon :icon="['fas', 'user-plus']" class="me-1" /> Register
+          </b-nav-item>
+        </template>
+      </b-navbar-nav>
+
+      <!-- Right Controls: Theme Toggle + User Profile/Logout -->
+      <b-navbar-nav class="ms-auto align-items-md-center gap-2 mt-2 mt-md-0">
+        <!-- Theme Toggle Button -->
+        <b-button
+          size="sm"
+          variant="outline-light"
+          type="button"
+          class="d-flex align-items-center"
+          :title="mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          @click="toggleTheme"
+        >
+          <font-awesome-icon :icon="['fas', mode === 'dark' ? 'sun' : 'moon']" />
+          <span class="ms-1">{{ mode === 'dark' ? 'Light' : 'Dark' }}</span>
+        </b-button>
 
         <!-- 3. USER PROFILE & ACTION SEGMENT (Logged In Only) -->
-        <div v-if="authStore.isAuthenticated" class="nav-user-actions">
-          <span class="user-email" v-if="authStore.user">
-            <font-awesome-icon :icon="['fas', 'user']" class="icon-user" />
-            {{ authStore.user.email }}
-          </span>
-          <button @click="handleLogout" class="btn-logout" :disabled="isLoggingOut">
+        <template v-if="authStore.isAuthenticated">
+          <b-badge
+            v-if="authStore.user"
+            pill
+            variant="light"
+            text-variant="dark"
+            class="py-2 px-3 fw-normal d-flex align-items-center"
+          >
+            <font-awesome-icon :icon="['fas', 'user']" class="me-1 text-secondary" />
+            {{ authStore.user.email || authStore.user.username }}
+          </b-badge>
+
+          <b-button
+            size="sm"
+            variant="danger"
+            class="fw-semibold d-flex align-items-center gap-1"
+            :disabled="isLoggingOut"
+            @click="handleLogout"
+          >
             <font-awesome-icon :icon="['fas', 'right-from-bracket']" />
-            {{ isLoggingOut ? ' Leaving...' : ' Log Out' }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </nav>
+            <span>{{ isLoggingOut ? 'Leaving...' : 'Log Out' }}</span>
+          </b-button>
+        </template>
+      </b-navbar-nav>
+    </b-collapse>
+  </b-navbar>
 </template>
+
 
 <script setup>
 import { ref } from 'vue'
+import { useColorMode } from 'bootstrap-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 
 const authStore = useAuthStore()
 const router = useRouter()
 const isLoggingOut = ref(false)
+
+// Automatically manages data-bs-theme="dark" | "light" on <html> and saves to localStorage
+const mode = useColorMode({
+  initialValue: 'dark',
+  persist: true
+})
+
+function toggleTheme() {
+  mode.value = mode.value === 'dark' ? 'light' : 'dark'
+}
 
 async function handleLogout() {
   isLoggingOut.value = true
@@ -76,10 +117,10 @@ async function handleLogout() {
 }
 </script>
 
+
 <style scoped>
-/* Keeping your existing styles, adding explicit icon spacing rules below: */
 .navbar {
-  background-color: #ffffff;
+  background-color: blue;
   border-bottom: 1px solid #e2e8f0;
   padding: 0.75rem 1.5rem;
   font-family: system-ui, sans-serif;
@@ -88,6 +129,7 @@ async function handleLogout() {
   z-index: 1000;
 }
 .nav-container {
+  width: 100%; 
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
@@ -97,13 +139,13 @@ async function handleLogout() {
 .nav-logo {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #333333;
+  color: white;
   text-decoration: none;
   display: flex;
   align-items: center;
 }
 .icon-brand {
-  color: #42b883; /* Vue Green */
+  color: white; 
   margin-right: 0.5rem;
 }
 .nav-content {
@@ -119,7 +161,7 @@ async function handleLogout() {
   gap: 1.5rem;
 }
 .nav-links a {
-  color: #64748b;
+  color: white;
   text-decoration: none;
   font-weight: 500;
   font-size: 0.95rem;
@@ -133,10 +175,10 @@ async function handleLogout() {
   font-size: 0.9rem;
 }
 .nav-links a:hover {
-  color: #42b883;
+  color: gray;
 }
 .nav-links a.active {
-  color: #42b883;
+  color: gray;
   border-bottom: 2px solid #42b883;
 }
 .nav-user-actions {
@@ -180,5 +222,22 @@ async function handleLogout() {
 .btn-logout:disabled {
   background-color: #fca5a5;
   cursor: not-allowed;
+}
+.btn-theme-toggle {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.2s ease;
+}
+
+.btn-theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.25);
 }
 </style>

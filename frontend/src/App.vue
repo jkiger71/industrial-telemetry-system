@@ -1,22 +1,26 @@
 <template>
-  <div id="app">
-    <banner/>
-    <main class="main-content">
+  <BApp>
+    <div id="app">
+      <Banner />
+      <main class="main-content">
         <router-view />
-    </main>
-  </div>
+      </main>
+    </div>
+  </BApp>
 </template>
 
 <script setup>
 import Banner from './components/Banner.vue';
+import { BApp } from 'bootstrap-vue-next'
 </script>
 
 <style>
 /* Global styles only */
 body {
   margin: 0;
-  background-color: #f8fafc;
-  color: #334155;
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .main-content {
